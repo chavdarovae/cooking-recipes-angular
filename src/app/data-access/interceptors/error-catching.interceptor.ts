@@ -7,11 +7,7 @@ import {
 } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-    Observable,
-    catchError,
-    throwError as throwErrorObservable,
-} from 'rxjs';
+import { Observable, catchError, throwError } from 'rxjs';
 import { AlertService } from '../util-services/alert.service';
 import { AuthService } from '../services/auth.service';
 
@@ -69,7 +65,7 @@ export class ErrorCatchingInterceptor implements HttpInterceptor {
                         });
                         break;
                 }
-                return throwErrorObservable(() => error);
+                return throwError(() => error);
             }),
         );
     }

@@ -1,7 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { first, Observable, shareReplay, Subject, switchMap, tap } from 'rxjs';
+import {
+    catchError,
+    first,
+    Observable,
+    shareReplay,
+    Subject,
+    switchMap,
+    tap,
+    throwError,
+} from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IAccount, IGenericListRes, IMetaDataListRes } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
@@ -24,6 +33,8 @@ export class AuthService {
     // main entity
     private currUser = signal<IAccount | null | undefined>(undefined);
     currUserSig = computed(() => this.currUser());
+
+    readonly isBackendResponsive = signal<boolean>(false);
 
     // service state account list
     private relaodAccountsSubj: Subject<UserQuery> = new Subject();
@@ -56,8 +67,17 @@ export class AuthService {
 
     getOwnAccount(): Observable<IAccount> {
         return this.http.get<IAccount>(this.accountApi + '/ownAccount').pipe(
-            tap((user: IAccount) => this.setCurrUser(user)),
+            tap((user: IAccount) => {
+                this.setCurrUser(user);
+                this.isBackendResponsive.set(true);
+            }),
             first(),
+            catchError((error: HttpErrorResponse) => {
+                if ([401, 403].includes(error.status)) {
+                    this.isBackendResponsive.set(true);
+                }
+                return throwError(() => error);
+            }),
         );
     }
 

@@ -27,8 +27,8 @@ import { debounceTime, distinctUntilChanged, fromEvent, map, tap } from 'rxjs';
 })
 export class InputFieldComponent implements AfterViewInit {
     // inputs
+    readonly inpValue = input.required<string | undefined>();
     readonly modelName = input.required<string>();
-    readonly inpValue = input.required<string>();
     readonly inpType = input<'email' | 'number' | 'text' | 'password'>('text');
     readonly isTypeAhead = input<boolean>(false);
     readonly isDisabled = input<boolean>(false);

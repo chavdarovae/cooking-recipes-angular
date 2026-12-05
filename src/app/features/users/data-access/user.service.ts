@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { first, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { IAccount, IGenericListRes } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
 import {

@@ -32,29 +32,21 @@ export class UserService {
     }
 
     getAccount(userId: string): Observable<IAccount> {
-        return this.http
-            .get<IAccount>(this.USER_API_URL + '/' + userId)
-            .pipe(first());
+        return this.http.get<IAccount>(this.USER_API_URL + '/' + userId);
     }
 
     createAccount(createDto: UserCreateItem): Observable<IAccount> {
-        return this.http
-            .post<IAccount>(this.USER_API_URL + '', createDto)
-            .pipe(first());
+        return this.http.post<IAccount>(this.USER_API_URL + '', createDto);
     }
 
     updateAccount(modifiedUser: UserUpdateItem): Observable<IAccount> {
-        return this.http
-            .put<IAccount>(
-                this.USER_API_URL + '/' + modifiedUser.id,
-                modifiedUser,
-            )
-            .pipe(first());
+        return this.http.put<IAccount>(
+            this.USER_API_URL + '/' + modifiedUser.id,
+            modifiedUser,
+        );
     }
 
     deleteAccount(id: string): Observable<IAccount> {
-        return this.http
-            .delete<IAccount>(this.USER_API_URL + '/' + id)
-            .pipe(first());
+        return this.http.delete<IAccount>(this.USER_API_URL + '/' + id);
     }
 }

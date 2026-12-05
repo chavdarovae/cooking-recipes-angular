@@ -1,10 +1,11 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, first, Observable, tap, throwError } from 'rxjs';
+import { catchError, EMPTY, Observable, tap, throwError } from 'rxjs';
 import { UserCreateEditModle } from 'src/app/features/users/utils/user.models';
 import { IAccount } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
+import { AlertService } from '../util-services/alert.service';
 
 @Injectable({
     providedIn: 'root',
@@ -13,10 +14,11 @@ export class AuthService {
     // services
     private http = inject(HttpClient);
     private router = inject(Router);
+    private alertService = inject(AlertService);
 
     // main entity
     private currUser = signal<IAccount | null | undefined>(undefined);
-    currUserSig = computed(() => this.currUser());
+    readonly currUserSig = computed(() => this.currUser());
 
     readonly isBackendResponsive = signal<boolean>(false);
 
@@ -31,29 +33,10 @@ export class AuthService {
         this.setCurrUser(storedCurrUser);
     }
 
-    getOwnAccount(): Observable<IAccount> {
-        return this.http.get<IAccount>(this.accountApi + '/ownAccount').pipe(
-            tap((user: IAccount) => {
-                this.setCurrUser(user);
-                this.isBackendResponsive.set(true);
-            }),
-            first(),
-            catchError((error: HttpErrorResponse) => {
-                if ([401, 403].includes(error.status)) {
-                    this.isBackendResponsive.set(true);
-                }
-                return throwError(() => error);
-            }),
-        );
-    }
-
     register(registerData: IAccount): Observable<IAccount> {
         return this.http
             .post<IAccount>(this.accountApi + '/register', registerData)
-            .pipe(
-                tap((user: IAccount) => this.setCurrUser(user)),
-                first(),
-            );
+            .pipe(tap((user: IAccount) => this.setCurrUser(user)));
     }
 
     login(loginData: IAccount): Observable<IAccount> {
@@ -64,7 +47,15 @@ export class AuthService {
                     this.setCurrUser(user);
                     this.router.navigateByUrl('/');
                 }),
-                first(),
+                catchError((err: HttpErrorResponse) => {
+                    if (err.status === 401) {
+                        this.alertService.showAlert({
+                            alert: 'Incorrect credentials. Please try again!',
+                            type: 'danger',
+                        });
+                    }
+                    return EMPTY;
+                }),
             );
     }
 
@@ -74,7 +65,21 @@ export class AuthService {
                 this.setCurrUserAsGuest();
                 this.router.navigateByUrl('/');
             }),
-            first(),
+        );
+    }
+
+    getOwnAccount(): Observable<IAccount> {
+        return this.http.get<IAccount>(this.accountApi + '/ownAccount').pipe(
+            tap((user: IAccount) => {
+                this.setCurrUser(user);
+                this.isBackendResponsive.set(true);
+            }),
+            catchError((error: HttpErrorResponse) => {
+                if ([401, 403].includes(error.status)) {
+                    this.isBackendResponsive.set(true);
+                }
+                return throwError(() => error);
+            }),
         );
     }
 
@@ -85,7 +90,6 @@ export class AuthService {
                 ownAccount.toUpdateDTO(),
             )
             .pipe(
-                first(),
                 tap((updatedAccpint: IAccount) =>
                     this.setCurrUser(updatedAccpint),
                 ),

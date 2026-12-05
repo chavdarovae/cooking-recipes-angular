@@ -58,9 +58,9 @@
                     <button
                         type="submit"
                         class="accent"
-                        (click)="userIteractionSubj.next(allowedInteraction)"
+                        (click)="userIteractionSubj.next(currMode())"
                         [disabled]="createForm.invalid || createForm.pristine">
-                        {{ allowedInteraction | titlecase }} Recipe
+                        {{ currMode() | titlecase }} Recipe
                     </button>
                 </div>
             </form>

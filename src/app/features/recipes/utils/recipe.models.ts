@@ -5,40 +5,42 @@ import {
     RecipeUpdateType,
 } from './recipe.interface';
 
-export class RecipeCreateItem implements RecipeCreateType {
-    constructor(
-        public title: string = '',
-        public ingredients: string = '',
-        public instructions: string = '',
-        public description: string = '',
-        public image: string = '',
-    ) {}
-}
+export class RecipeCreateEditModel {
+    id?: string;
+    title?: string;
+    ingredients?: string;
+    instructions?: string;
+    description?: string;
+    image?: string;
 
-export class RecipeUpdateItem implements RecipeUpdateType {
-    id: string;
-    title: string;
-    ingredients: string;
-    instructions: string;
-    description: string;
-    image: string;
+    constructor(recipeDTO?: IRecipeRes) {
+        this.id = recipeDTO?.id;
+        this.title = recipeDTO?.title;
+        this.ingredients = recipeDTO?.ingredients;
+        this.instructions = recipeDTO?.instructions;
+        this.description = recipeDTO?.description;
+        this.image = recipeDTO?.image;
+    }
 
-    constructor(recipe: IRecipeRes) {
-        const {
-            id,
-            title,
-            ingredients,
-            instructions,
-            description,
-            image,
-            ...rest
-        } = recipe;
-        this.id = id ?? '';
-        this.title = title ?? '';
-        this.ingredients = ingredients ?? '';
-        this.instructions = instructions ?? '';
-        this.description = description ?? '';
-        this.image = image ?? '';
+    toCreateDTO(): RecipeCreateType {
+        return {
+            title: this.title!,
+            ingredients: this.ingredients!,
+            instructions: this.instructions!,
+            description: this.description!,
+            image: this.image!,
+        };
+    }
+
+    toUpdateDTO(): RecipeUpdateType {
+        return {
+            id: this.id!,
+            title: this.title!,
+            ingredients: this.ingredients!,
+            instructions: this.instructions!,
+            description: this.description!,
+            image: this.image!,
+        };
     }
 }
 

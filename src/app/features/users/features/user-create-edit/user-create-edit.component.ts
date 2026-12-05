@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, OnInit } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { catchError, EMPTY, exhaustMap, Observable, Subject, tap } from 'rxjs';
@@ -14,9 +21,10 @@ type UserInteractionType = 'update' | 'delete' | 'create';
 
 @Component({
     selector: 'rcp-user-create-edit',
-    standalone: true,
     templateUrl: './user-create-edit.component.html',
     styleUrl: './user-create-edit.component.scss',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommonModule,
         FormsModule,
@@ -41,7 +49,6 @@ export class UserCreateEditComponent implements OnInit {
             ? 'create'
             : 'update';
     });
-
     protected readonly isCreateMode = computed(() => {
         return this.currMode() === 'create';
     });
@@ -51,7 +58,7 @@ export class UserCreateEditComponent implements OnInit {
 
     // main entity
     protected user!: UserCreateEditModle;
-    protected currInteraction!: UserInteractionType;
+    private currInteraction!: UserInteractionType;
 
     // user interaction stream
     protected userIteractionSubj: Subject<UserInteractionType> = new Subject();

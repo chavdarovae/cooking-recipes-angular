@@ -1,15 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, Observable, shareReplay, Subject, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { IRecipeRes } from '../utils/recipe.interface';
-import { IGenericListRes, IMetaDataListRes } from 'src/app/utils';
-import {
-    RecipeCreateItem,
-    RecipeUpdateItem,
-    RecipeQuery,
-} from '../utils/recipe.models';
+import { IGenericListRes } from 'src/app/utils';
+import { RecipeQuery, RecipeCreateEditModel } from '../utils/recipe.models';
 import { PaginationService } from 'src/app/data-access';
 
 @Injectable({
@@ -22,18 +17,6 @@ export class RecipeService {
     // services
     private http = inject(HttpClient);
     private paginationService = inject(PaginationService);
-
-    // service state selected recipe
-    private selectedRecipeSubj: Subject<string> = new Subject();
-    private selectedRecipe$: Observable<IRecipeRes> = this.selectedRecipeSubj
-        .asObservable()
-        .pipe(
-            filter((id: string) => !!id),
-            switchMap((id: string) =>
-                this.http.get<IRecipeRes>(`${this.RECIPE_API_URL}/${id}`),
-            ),
-        );
-    selectedRecipeSig = toSignal(this.selectedRecipe$, { initialValue: null });
 
     getAll(query: RecipeQuery): Observable<IGenericListRes<IRecipeRes>> {
         const params =
@@ -48,18 +31,17 @@ export class RecipeService {
         return this.http.get<IRecipeRes>(`${this.RECIPE_API_URL}/${id}`);
     }
 
-    selectRecipe(id: string) {
-        this.selectedRecipeSubj.next(id);
+    create(recipe: RecipeCreateEditModel): Observable<IRecipeRes> {
+        return this.http.post<IRecipeRes>(
+            this.RECIPE_API_URL,
+            recipe.toCreateDTO(),
+        );
     }
 
-    create(newRecipe: RecipeCreateItem): Observable<IRecipeRes> {
-        return this.http.post<IRecipeRes>(this.RECIPE_API_URL, newRecipe);
-    }
-
-    update(id: string, updatedRecipe: RecipeUpdateItem) {
+    update(recipe: RecipeCreateEditModel) {
         return this.http.put<IRecipeRes>(
-            `${this.RECIPE_API_URL}/${id}`,
-            updatedRecipe,
+            `${this.RECIPE_API_URL}/${recipe.id}`,
+            recipe.toUpdateDTO(),
         );
     }
 

@@ -3,7 +3,7 @@ User-agent: AdsBot-Google
 Disallow: /assets/
 Allow: /
 
-Sitemap: https://www.chavdarovae.github.io/cooking-recipes-angular/sitemap.xml
-Sitemap: https://www.chavdarovae.github.io/cooking-recipes-angular/sitemap.xml
-Sitemap: http://chavdarovae.github.io/cooking-recipes-angular/sitemap.xml
-Sitemap: https://chavdarovae.github.io/cooking-recipes-angular/sitemap.xml
+Sitemap: https://www.cooking-recipes-angular-signal-store.onrender.com/sitemap.xml
+Sitemap: https://www.cooking-recipes-angular-signal-store.onrender.com/sitemap.xml
+Sitemap: http://cooking-recipes-angular-signal-store.onrender.com/sitemap.xml
+Sitemap: https://cooking-recipes-angular-signal-store.onrender.com/sitemap.xml

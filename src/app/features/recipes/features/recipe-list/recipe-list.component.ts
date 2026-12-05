@@ -1,14 +1,14 @@
-import { AuthService, PaginationService } from 'src/app/data-access';
-import { Component, computed, effect, inject, Signal } from '@angular/core';
+import { AuthService } from 'src/app/data-access';
+import { Component, computed, inject } from '@angular/core';
 import { InputFieldComponent, PaginationComponent } from 'src/app/ui';
 import { NgForm } from '@angular/forms';
-import { IGenericListRes } from 'src/app/utils';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../data-access/recipe.service';
-import { IRecipeRes } from '../../utils/recipe.interface';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RecipeQuery } from '../../utils/recipe.models';
 import { RecipeCardComponent } from '../../ui/recipe-card/recipe-card.component';
+import { switchMap } from 'rxjs';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'rcp-recipe-list',
@@ -20,24 +20,22 @@ import { RecipeCardComponent } from '../../ui/recipe-card/recipe-card.component'
         InputFieldComponent,
         PaginationComponent,
         RouterLink,
+        AsyncPipe,
     ],
-    providers: [NgForm],
+    providers: [NgForm, AsyncPipe],
 })
 export class RecipeListComponent {
     // services
-    authService = inject(AuthService);
+    protected authService = inject(AuthService);
     private recipeService = inject(RecipeService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
-    private paginationService = inject(PaginationService<RecipeQuery>);
 
-    // main entity
-    recipesResSig: Signal<IGenericListRes<IRecipeRes>> =
-        this.recipeService.recipesSig;
+    // input from url
+    protected readonly queryParams = toSignal(this.route.queryParamMap);
 
-    // query params
-    queryParams = toSignal(this.route.queryParamMap);
-    query = computed(() => {
+    // computed params
+    protected readonly query = computed(() => {
         const qp = this.queryParams();
         return new RecipeQuery(
             qp?.get('search') ?? undefined,
@@ -48,32 +46,21 @@ export class RecipeListComponent {
         );
     });
 
-    constructor() {
-        let lastQueryJson = '';
+    // state
+    protected readonly recipesRes$ = toObservable(this.query).pipe(
+        switchMap((query: RecipeQuery) => this.recipeService.getAll(query)),
+    );
 
-        effect(
-            () => {
-                const query = this.query();
-                const currentJson = JSON.stringify(query);
+    constructor() {}
 
-                if (currentJson === lastQueryJson) return;
-                lastQueryJson = currentJson;
-
-                this.recipeService.reloadRecipes(query);
-                this.paginationService.setState(query);
-            },
-            { allowSignalWrites: true },
-        );
-    }
-
-    onSearchStringChange(search: string) {
+    protected onSearchStringChange(search: string) {
         this.router.navigate([], {
             queryParams: { search, page: 1 },
             queryParamsHandling: 'merge', // keeps existing params
         });
     }
 
-    onPagingChange(paging: { page: number; pageSize: number }) {
+    protected onPagingChange(paging: { page: number; pageSize: number }) {
         this.router.navigate([], {
             queryParams: paging,
             queryParamsHandling: 'merge', // keeps existing params

@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, EMPTY, Observable, tap, throwError } from 'rxjs';
 import { UserCreateEditModle } from 'src/app/features/users/utils/user.models';
-import { IAccount } from 'src/app/utils';
+import { IAccount, UserRolesEnum } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
 import { AlertService } from '../util-services/alert.service';
 
@@ -11,19 +11,25 @@ import { AlertService } from '../util-services/alert.service';
     providedIn: 'root',
 })
 export class AuthService {
+    // constants
+    private AUTH_API_URL = environment.backendUrl + '/api/users';
+
     // services
     private http = inject(HttpClient);
     private router = inject(Router);
     private alertService = inject(AlertService);
 
-    // main entity
+    // service state
     private currUser = signal<IAccount | null | undefined>(undefined);
-    readonly currUserSig = computed(() => this.currUser());
-
     readonly isBackendResponsive = signal<boolean>(false);
 
+    // computed
+    readonly currUserSig = computed(() => this.currUser());
+    readonly isCurrUserGuest = computed(
+        () => this.currUser()?.role === UserRolesEnum.GUEST,
+    );
+
     // auxiliary varibles
-    private accountApi = environment.backendUrl + '/api/users';
     private currUserSotrageKey = 'currUser';
 
     constructor() {
@@ -35,13 +41,13 @@ export class AuthService {
 
     register(registerData: IAccount): Observable<IAccount> {
         return this.http
-            .post<IAccount>(this.accountApi + '/register', registerData)
+            .post<IAccount>(this.AUTH_API_URL + '/register', registerData)
             .pipe(tap((user: IAccount) => this.setCurrUser(user)));
     }
 
     login(loginData: IAccount): Observable<IAccount> {
         return this.http
-            .post<IAccount>(this.accountApi + '/login', loginData)
+            .post<IAccount>(this.AUTH_API_URL + '/login', loginData)
             .pipe(
                 tap((user: IAccount) => {
                     this.setCurrUser(user);
@@ -60,7 +66,7 @@ export class AuthService {
     }
 
     logout(): Observable<any> {
-        return this.http.get<IAccount>(this.accountApi + '/logout').pipe(
+        return this.http.get<IAccount>(this.AUTH_API_URL + '/logout').pipe(
             tap(() => {
                 this.setCurrUserAsGuest();
                 this.router.navigateByUrl('/');
@@ -69,7 +75,7 @@ export class AuthService {
     }
 
     getOwnAccount(): Observable<IAccount> {
-        return this.http.get<IAccount>(this.accountApi + '/ownAccount').pipe(
+        return this.http.get<IAccount>(this.AUTH_API_URL + '/ownAccount').pipe(
             tap((user: IAccount) => {
                 this.setCurrUser(user);
                 this.isBackendResponsive.set(true);
@@ -86,7 +92,7 @@ export class AuthService {
     updateOwnAccount(ownAccount: UserCreateEditModle): Observable<IAccount> {
         return this.http
             .put<IAccount>(
-                this.accountApi + '/ownAccount',
+                this.AUTH_API_URL + '/ownAccount',
                 ownAccount.toUpdateDTO(),
             )
             .pipe(

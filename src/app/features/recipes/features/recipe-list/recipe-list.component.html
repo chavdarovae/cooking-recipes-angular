@@ -1,4 +1,8 @@
 <div class="container">
+    @let recipeListRes = recipesRes$ | async;
+    @let recipeList = recipeListRes?.data;
+    @let metaData = recipeListRes?.metaData;
+
     <form class="form form--filter">
         <i class="icon icon--help fa-solid fa-magnifying-glass"></i>
         <rcp-input-field
@@ -11,7 +15,7 @@
     </form>
 
     <div class="card-container">
-        @if (authService.currUserSig()) {
+        @if (!authService.isCurrUserGuest()) {
             <span
                 class="card-container__add btn accent"
                 title="Add new recipe"
@@ -19,7 +23,7 @@
                 +
             </span>
         }
-        @for (recipe of recipesResSig().data; track recipe.id) {
+        @for (recipe of recipeList; track recipe.id) {
             <rcp-recipe-card [recipe]="recipe"></rcp-recipe-card>
         } @empty {
             <h5 class="row row--centered row--middle">No results found!</h5>
@@ -27,6 +31,6 @@
     </div>
 
     <rcp-pagination
-        [paging]="recipesResSig().metaData"
+        [paging]="metaData"
         (onPagingChange)="onPagingChange($event)"></rcp-pagination>
 </div>

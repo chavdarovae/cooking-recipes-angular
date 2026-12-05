@@ -30,12 +30,12 @@ export class InputFieldComponent implements AfterViewInit {
     readonly inpValue = input.required<string | undefined>();
     readonly modelName = input.required<string>();
     readonly inpType = input<'email' | 'number' | 'text' | 'password'>('text');
+    readonly placeholder = input<string>('');
     readonly isTypeAhead = input<boolean>(false);
     readonly isDisabled = input<boolean>(false);
     readonly isRequired = input<boolean>(false);
     readonly label = input<string>();
     readonly pattern = input<string | RegExp>('');
-    readonly placeholder = input<string>();
     readonly minLength = input<number | null>(null);
     readonly maxLength = input<number | null>(null);
 

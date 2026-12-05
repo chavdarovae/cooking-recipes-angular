@@ -1,12 +1,5 @@
 import { NgClass } from '@angular/common';
-import {
-    Component,
-    computed,
-    EventEmitter,
-    input,
-    output,
-    Output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { InputSelectComponent } from '../input-select/input-select.component';
 import { IMetaDataListRes, PAGINATION } from 'src/app/utils';
 
@@ -41,4 +34,8 @@ export class PaginationComponent {
         }
         return Math.max((this.paging()!.page - 1) * this.paging()!.pageSize, 1);
     });
+
+    protected onPageSizeOptionsChanged(event: number) {
+        this.onPagingChange.emit({ page: 1, pageSize: +event });
+    }
 }

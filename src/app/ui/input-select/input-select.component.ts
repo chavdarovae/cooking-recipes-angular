@@ -1,17 +1,19 @@
-import { TitleCasePipe } from '@angular/common';
+import { JsonPipe, TitleCasePipe } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
-    EventEmitter,
-    Input,
-    Output,
+    input,
+    output,
 } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { EnumToListPipe } from 'src/app/utils';
 
 @Component({
     selector: 'rcp-input-select',
+    templateUrl: './input-select.component.html',
+    styleUrl: './input-select.component.scss',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormsModule, TitleCasePipe, EnumToListPipe],
     viewProviders: [
         {
@@ -19,22 +21,22 @@ import { EnumToListPipe } from 'src/app/utils';
             useExisting: NgForm,
         },
     ],
-    templateUrl: './input-select.component.html',
-    styleUrl: './input-select.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputSelectComponent<T> {
-    @Input() inpValue!: undefined | T;
-    @Input() selectList!: T[];
-    @Input() selectListEnum!: Record<string, T>;
-    @Input() selectEcceptions: string[] = [];
-    @Input() isDisabled!: boolean;
-    @Input() isRequired!: boolean;
-    @Input() label!: string;
-    @Input() modelName!: string;
-    @Input() placeholder: string = '';
+    // inputs
+    readonly inpValue = input.required<T | undefined>();
+    readonly modelName = input.required<string>();
+    readonly isDisabled = input<boolean>(false);
+    readonly isRequired = input<boolean>(false);
+    readonly placeholder = input<string>('');
+    readonly selectList = input<T[]>();
+    readonly selectListEnum = input<Record<string, T>>();
+    readonly selectEcceptions = input<string[]>();
+    readonly label = input<string>();
+    readonly pattern = input<string | RegExp>('');
 
-    @Output() onSelectChanged: EventEmitter<T> = new EventEmitter();
-    @Output() onSelectFocusedOut: EventEmitter<T> = new EventEmitter();
-    @Output() onSelectFocusedIn: EventEmitter<T> = new EventEmitter();
+    // outputs
+    readonly onSelectChanged = output<T>();
+    readonly onSelectFocusedOut = output<T>();
+    readonly onSelectFocusedIn = output<T>();
 }

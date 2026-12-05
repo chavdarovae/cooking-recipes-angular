@@ -80,6 +80,10 @@ export class UserCreateEditComponent implements OnInit {
                     }),
                     catchError((err: HttpErrorResponse) => {
                         console.error('User operation failed:', err);
+                        this.alertService.showAlert({
+                            alert: `Something went wrong! The user could not be ${this.currInteraction}d!`,
+                            type: 'danger',
+                        });
                         return EMPTY;
                     }),
                 );

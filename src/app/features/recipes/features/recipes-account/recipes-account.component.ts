@@ -1,4 +1,11 @@
-import { Component, inject, OnInit, Signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    inject,
+    OnInit,
+    signal,
+    Signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from 'src/app/data-access';
 import { IGenericListRes, UserRolesEnum } from 'src/app/utils';
@@ -9,6 +16,10 @@ import { FormsModule } from '@angular/forms';
 import { InputFieldComponent, InputSelectComponent } from 'src/app/ui';
 import { UserCreateEditModle } from 'src/app/features/users/utils/user.models';
 import { tap } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { AsyncPipe } from '@angular/common';
+
+type ViewModeType = 'edit' | 'read';
 
 @Component({
     selector: 'rcp-recipes-account',
@@ -21,34 +32,39 @@ import { tap } from 'rxjs';
         FormsModule,
         InputFieldComponent,
         InputSelectComponent,
+        AsyncPipe,
     ],
 })
-export class RecipesAccountComponent implements OnInit {
+export class RecipesAccountComponent {
     // services
     private recipeService = inject(RecipeService);
-    authService = inject(AuthService);
+    protected authService = inject(AuthService);
 
-    // main entities
-    user = new UserCreateEditModle(this.authService.currUserSig()!);
-    ownRecipesResSig: Signal<IGenericListRes<IRecipeRes>> =
-        this.recipeService.recipesSig;
+    // component state
+    protected readonly user = new UserCreateEditModle(
+        this.authService.currUserSig()!,
+    );
+    protected readonly ownRecipesRes$ = this.recipeService.getAll(
+        new RecipeQuery(undefined, this.authService.currUserSig()?.id),
+    );
+    protected currMode = signal<ViewModeType>('read');
 
-    // auxiliary
-    isEditMode = false;
-    userRolesEnum = UserRolesEnum;
+    // computed
+    protected isEditMode = computed(() => this.currMode() === 'edit');
+
+    // auxiliary constant
+    protected readonly userRolesEnum = UserRolesEnum;
 
     constructor() {}
 
-    ngOnInit(): void {
-        this.recipeService.reloadRecipes(
-            new RecipeQuery(undefined, this.authService.currUserSig()?.id),
-        );
-    }
-
-    updateOwnAccount() {
+    protected updateOwnAccount() {
         this.authService
             .updateOwnAccount(this.user)
-            .pipe(tap(() => (this.isEditMode = false)))
+            .pipe(tap(() => this.currMode.set('read')))
             .subscribe();
+    }
+
+    protected setCurrViewMode(mode: ViewModeType) {
+        this.currMode.set(mode);
     }
 }

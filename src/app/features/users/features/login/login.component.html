@@ -1,8 +1,7 @@
 <div class="container container--centerd-vert">
     <form
         #loginForm="ngForm"
-        class="form w-500 p-50"
-        (ngSubmit)="onSubmit()">
+        class="form w-500 p-50">
         <rcp-input-field
             label="email"
             modelName="email"
@@ -25,7 +24,8 @@
             <button
                 type="submit"
                 class="accent mb-20"
-                [disabled]="loginForm.invalid">
+                [disabled]="loginForm.invalid"
+                (click)="onSubmit()">
                 Login
             </button>
             <div class="text-centered">

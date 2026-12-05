@@ -1,5 +1,10 @@
 import { AuthService } from 'src/app/data-access';
-import { Component, computed, inject } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+} from '@angular/core';
 import { InputFieldComponent, PaginationComponent } from 'src/app/ui';
 import { NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,9 +17,10 @@ import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'rcp-recipe-list',
-    standalone: true,
     templateUrl: './recipe-list.component.html',
     styleUrl: './recipe-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
     imports: [
         RecipeCardComponent,
         InputFieldComponent,

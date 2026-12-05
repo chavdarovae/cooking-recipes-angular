@@ -13,7 +13,7 @@
                     inpType="text"
                     [minLength]="5"
                     [isRequired]="true"
-                    [isDisabled]="!isEditMode"
+                    [isDisabled]="!isEditMode()"
                     [inpValue]="user.username"
                     (onInpChanged)="user.username = $event"></rcp-input-field>
 
@@ -22,7 +22,7 @@
                     label="Email"
                     modelName="email"
                     inpType="text"
-                    [isDisabled]="!isEditMode"
+                    [isDisabled]="!isEditMode()"
                     [inpValue]="user.email"
                     (onInpChanged)="user.email = $event"></rcp-input-field>
 
@@ -34,7 +34,7 @@
                     [isDisabled]="true"
                     [inpValue]="user.role"></rcp-input-select>
 
-                @if (isEditMode) {
+                @if (isEditMode()) {
                     <button
                         type="submit"
                         class="accent ml-a"
@@ -46,8 +46,8 @@
                     <button
                         type="submit"
                         class="accent ml-a"
-                        (click)="isEditMode = true"
-                        [disabled]="isEditMode">
+                        (click)="setCurrViewMode('edit')"
+                        [disabled]="isEditMode()">
                         Edit Account
                     </button>
                 }
@@ -55,10 +55,13 @@
         </form>
     }
 
-    <h2>All my {{ ownRecipesResSig().data.length }} recipes at a glance:</h2>
+    @let ownRecipeRes = ownRecipesRes$ | async;
+    @let recipeList = ownRecipeRes?.data;
+    @let metaData = ownRecipeRes?.metaData;
+    <h2>All my {{ metaData?.total }} recipes at a glance:</h2>
 
     <div class="carousel">
-        @for (recipe of ownRecipesResSig().data; track recipe.id) {
+        @for (recipe of recipeList; track recipe.id) {
             <img
                 [src]="recipe.image"
                 [alt]="recipe.title"

@@ -4,7 +4,7 @@
 <input
     #inpFieldRef="ngModel"
     class="form__control"
-    [ngModel]="inpValue() ?? ''"
+    [ngModel]="inpValue()"
     [id]="modelName()"
     [name]="modelName()"
     [type]="inpType()"
@@ -12,6 +12,7 @@
     [pattern]="pattern()"
     [minlength]="minLength()"
     [maxlength]="maxLength()"
+    (ngModelChange)="onInpChanged.emit(inpFieldRef.value)"
     (focusin)="onInpFocusedIn.emit(inpFieldRef.value)"
     (focusout)="onInpFocusedOut.emit(inpFieldRef.value)"
     [required]="isRequired()"

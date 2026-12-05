@@ -12,7 +12,7 @@ import { AlertService } from '../util-services/alert.service';
 })
 export class AuthService {
     // constants
-    private AUTH_API_URL = environment.backendUrl + '/api/users';
+    private readonly AUTH_API_URL = environment.backendUrl + '/api/users';
 
     // services
     private http = inject(HttpClient);

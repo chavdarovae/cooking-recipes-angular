@@ -1,27 +1,30 @@
-import { NgForOf, NgIf } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
-    EventEmitter,
-    Input,
-    Output,
+    input,
+    model,
+    output,
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 @Component({
     selector: 'rcp-modal',
-    standalone: true,
     templateUrl: './modal.component.html',
     styleUrl: './modal.component.scss',
-    imports: [NgIf, RouterModule],
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RouterModule],
 })
 export class ModalComponent {
-    @Input() entity!: string;
-    @Input() show: boolean = false;
-    @Output() close = new EventEmitter<boolean>();
+    // inputs
+    readonly show = model<false>(false);
+    readonly entity = input<string>();
+
+    // outputs
+    readonly close = output<boolean>();
 
     onClose(confirmation?: boolean) {
         this.close.emit(!!confirmation);
-        this.show = false;
+        this.show.set(false);
     }
 }

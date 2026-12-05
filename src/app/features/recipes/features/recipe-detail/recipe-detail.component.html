@@ -1,33 +1,33 @@
-@if ({ ui: userIteraction$ | async }; as subs) {
+@if ({ recipe: currRecipe$ | async, ui: userIteraction$ | async }; as subs) {
     <div class="container">
-        @if (selectedRecipeSig()) {
+        @if (currRecipe()) {
             <article class="recipe">
-                <h2>{{ selectedRecipeSig()?.title }}</h2>
+                <h2>{{ currRecipe()?.title }}</h2>
 
                 <div class="recipe__block">
                     <div
                         class="likes"
-                        [title]="selectedRecipeSig()?.recommendList?.length + 'other users liked this recipe'">
-                        <span>{{ selectedRecipeSig()?.recommendList?.length }}</span>
+                        [title]="currRecipe()?.recommendList?.length + 'other users liked this recipe'">
+                        <span>{{ currRecipe()?.recommendList?.length }}</span>
                         <i class="icon icon--help fa-solid fa-heart"></i>
                     </div>
                     <img
-                        src="{{ selectedRecipeSig()?.image }}"
-                        alt="{{ selectedRecipeSig()?.title }}" />
+                        src="{{ currRecipe()?.image }}"
+                        alt="{{ currRecipe()?.title }}" />
                 </div>
 
                 <div class="recipe__block col col--space-btw">
-                    <p>{{ selectedRecipeSig()?.description }}</p>
+                    <p>{{ currRecipe()?.description }}</p>
 
                     <hr />
 
                     <h3>Ingredients:</h3>
-                    <p>{{ selectedRecipeSig()?.ingredients }}</p>
+                    <p>{{ currRecipe()?.ingredients }}</p>
 
                     <hr />
 
                     <h3>Instructions:</h3>
-                    <p>{{ selectedRecipeSig()?.instructions }}</p>
+                    <p>{{ currRecipe()?.instructions }}</p>
 
                     <hr />
 
@@ -38,7 +38,7 @@
                             Back to Recipes
                         </button>
 
-                        @if (authService.currUserSig()?.id === selectedRecipeSig()?.owner) {
+                        @if (authService.currUserSig()?.id === currRecipe()?.owner) {
                             <button
                                 class="danger"
                                 (click)="userIteractionSubj.next('deleteDialog')">
@@ -46,15 +46,15 @@
                             </button>
                             <button
                                 class="accent"
-                                [routerLink]="['/recipes/create-edit/' + selectedRecipeSig()?.id]"
-                                [state]="{ recipe: selectedRecipeSig() }">
+                                [routerLink]="['/recipes/create-edit/' + currRecipe()?.id]"
+                                [state]="{ recipe: currRecipe() }">
                                 Edit
                             </button>
                         } @else {
                             <button
                                 class="accent"
                                 (click)="userIteractionSubj.next('recommend')"
-                                [disabled]="isAlreadyRecommendedByCurrUser()">
+                                [disabled]="alreadyRecommended()">
                                 Recommend
                             </button>
                         }
@@ -67,7 +67,7 @@
             }
 
             <rcp-modal
-                [show]="showModal"
+                [show]="showModal()"
                 entity="recipe"
                 (close)="onModalClosed($event)"></rcp-modal>
         }

@@ -44,6 +44,10 @@ export class RecipeService {
         });
     }
 
+    getByid(id: String): Observable<IRecipeRes> {
+        return this.http.get<IRecipeRes>(`${this.RECIPE_API_URL}/${id}`);
+    }
+
     selectRecipe(id: string) {
         this.selectedRecipeSubj.next(id);
     }

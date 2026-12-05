@@ -17,7 +17,7 @@ import { RouterModule } from '@angular/router';
 })
 export class ModalComponent {
     // inputs
-    readonly show = model<false>(false);
+    readonly show = model<boolean>(false);
     readonly entity = input<string>();
 
     // outputs

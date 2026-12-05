@@ -52,7 +52,6 @@ export class UserListComponent {
 
     // main entity
     protected accountRes$ = toObservable(this.query).pipe(
-        tap((query: UserQuery) => console.log(query)),
         switchMap((query: UserQuery) => this.userService.getAllAccounts(query)),
     );
 

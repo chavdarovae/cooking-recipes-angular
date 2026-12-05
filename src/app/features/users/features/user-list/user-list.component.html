@@ -1,4 +1,6 @@
 <div class="container">
+    @let accountRes = accountRes$ | async;
+
     <form class="form form--filter">
         <i class="icon icon--help fa-solid fa-magnifying-glass"></i>
 
@@ -27,7 +29,7 @@
             +
         </span>
 
-        @for (account of accountsResSig().data; track account.id) {
+        @for (account of accountRes?.data; track account.id) {
             <rcp-user-card [account]="account"></rcp-user-card>
         } @empty {
             <h5 class="row row--centered row--middle">No results found!</h5>
@@ -35,6 +37,6 @@
     </div>
 
     <rcp-pagination
-        [paging]="accountsResSig().metaData"
+        [paging]="accountRes?.metaData"
         (onPagingChange)="onPagingChange($event)"></rcp-pagination>
 </div>

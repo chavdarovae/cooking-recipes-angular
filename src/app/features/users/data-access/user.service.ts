@@ -1,18 +1,7 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import {
-    catchError,
-    first,
-    Observable,
-    shareReplay,
-    Subject,
-    switchMap,
-    tap,
-    throwError,
-} from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { IAccount, IGenericListRes, IMetaDataListRes } from 'src/app/utils';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { first, Observable } from 'rxjs';
+import { IAccount, IGenericListRes } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
 import {
     UserCreateItem,
@@ -26,57 +15,38 @@ import { PaginationService } from 'src/app/data-access';
 })
 export class UserService {
     // constants
-    private accountApi = environment.backendUrl + '/api/users';
+    private USER_API_URL = environment.backendUrl + '/api/users/accounts';
 
     // services
     private http = inject(HttpClient);
     private paginationService = inject(PaginationService);
 
-    // service state account list
-    private relaodAccountsSubj: Subject<UserQuery> = new Subject();
-    private accounts$: Observable<IGenericListRes<IAccount>> =
-        this.relaodAccountsSubj.asObservable().pipe(
-            switchMap((query: UserQuery) => this.getAllAccounts(query)),
-            shareReplay(),
-        );
-    accountsSig = toSignal(this.accounts$, {
-        initialValue: {
-            data: [] as IAccount[],
-            metaData: {} as IMetaDataListRes,
-        },
-    });
-
     constructor() {}
-
-    relaodAccountList(query: UserQuery) {
-        this.relaodAccountsSubj.next(query);
-    }
 
     getAllAccounts(query: UserQuery): Observable<IGenericListRes<IAccount>> {
         const params =
             this.paginationService.transformQueryIntoParams<UserQuery>(query);
-        return this.http.get<IGenericListRes<IAccount>>(
-            this.accountApi + '/accounts',
-            { params },
-        );
+        return this.http.get<IGenericListRes<IAccount>>(this.USER_API_URL, {
+            params,
+        });
     }
 
     getAccount(userId: string): Observable<IAccount> {
         return this.http
-            .get<IAccount>(this.accountApi + '/accounts/' + userId)
+            .get<IAccount>(this.USER_API_URL + '/' + userId)
             .pipe(first());
     }
 
     createAccount(createDto: UserCreateItem): Observable<IAccount> {
         return this.http
-            .post<IAccount>(this.accountApi + '/accounts', createDto)
+            .post<IAccount>(this.USER_API_URL + '', createDto)
             .pipe(first());
     }
 
     updateAccount(modifiedUser: UserUpdateItem): Observable<IAccount> {
         return this.http
             .put<IAccount>(
-                this.accountApi + '/accounts/' + modifiedUser.id,
+                this.USER_API_URL + '/' + modifiedUser.id,
                 modifiedUser,
             )
             .pipe(first());
@@ -84,7 +54,7 @@ export class UserService {
 
     deleteAccount(id: string): Observable<IAccount> {
         return this.http
-            .delete<IAccount>(this.accountApi + '/accounts/' + id)
+            .delete<IAccount>(this.USER_API_URL + '/' + id)
             .pipe(first());
     }
 }

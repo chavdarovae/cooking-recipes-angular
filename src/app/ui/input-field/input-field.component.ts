@@ -4,24 +4,19 @@ import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
-    EventEmitter,
-    Input,
-    Output,
+    input,
+    output,
     ViewChild,
 } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
-import {
-    debounceTime,
-    distinctUntilChanged,
-    fromEvent,
-    map,
-    Observable,
-    tap,
-} from 'rxjs';
+import { debounceTime, distinctUntilChanged, fromEvent, map, tap } from 'rxjs';
 
 @Component({
     selector: 'rcp-input-field',
+    templateUrl: './input-field.component.html',
+    styleUrl: './input-field.component.scss',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormsModule, TitleCasePipe],
     viewProviders: [
         {
@@ -29,44 +24,41 @@ import {
             useExisting: NgForm,
         },
     ],
-    templateUrl: './input-field.component.html',
-    styleUrl: './input-field.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputFieldComponent implements AfterViewInit {
-    @Input() isTypeAhead!: boolean;
-    @Input() isDisabled!: boolean;
-    @Input() label!: string;
-    @Input() modelName!: string;
-    @Input() inpValue!: string;
-    @Input() isRequired!: boolean;
-    @Input() minLength!: number;
-    @Input() maxLength!: number;
-    @Input() pattern!: string;
-    @Input() placeholder: string = '';
-    @Input() inpType: 'email' | 'number' | 'text' | 'password' = 'text';
+    // inputs
+    readonly modelName = input.required<string>();
+    readonly inpValue = input.required<string>();
+    readonly inpType = input<'email' | 'number' | 'text' | 'password'>('text');
+    readonly isTypeAhead = input<boolean>(false);
+    readonly isDisabled = input<boolean>(false);
+    readonly isRequired = input<boolean>(false);
+    readonly label = input<string>();
+    readonly pattern = input<string | RegExp>('');
+    readonly placeholder = input<string>();
+    readonly minLength = input<number | null>(null);
+    readonly maxLength = input<number | null>(null);
 
-    @Output() onInpChanged: EventEmitter<string> = new EventEmitter();
-    @Output() onInpFocusedOut: EventEmitter<string> = new EventEmitter();
-    @Output() onInpFocusedIn: EventEmitter<string> = new EventEmitter();
+    // outputs
+    readonly onInpChanged = output<string>();
+    readonly onInpFocusedOut = output<string>();
+    readonly onInpFocusedIn = output<string>();
 
     @ViewChild('inpFieldRef') inpFieldRef!: ElementRef;
 
-    inputStream$!: Observable<string>;
-
     ngAfterViewInit(): void {
         if (this.inpFieldRef?.nativeElement) {
-            this.inputStream$ = fromEvent<any>(
-                this.inpFieldRef?.nativeElement,
-                'keyup',
-            ).pipe(
-                map((event: Event) => (event.target as HTMLInputElement).value),
-                debounceTime(this.isTypeAhead ? 300 : 0),
-                distinctUntilChanged(),
-                tap((value) => this.onInpChanged.emit(value)),
-            );
-
-            this.inputStream$.subscribe();
+            fromEvent<any>(this.inpFieldRef?.nativeElement, 'keyup')
+                .pipe(
+                    map(
+                        (event: Event) =>
+                            (event.target as HTMLInputElement).value,
+                    ),
+                    debounceTime(this.isTypeAhead() ? 300 : 0),
+                    distinctUntilChanged(),
+                    tap((value) => this.onInpChanged.emit(value)),
+                )
+                .subscribe();
         }
     }
 }

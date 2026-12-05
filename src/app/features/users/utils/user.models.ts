@@ -6,31 +6,36 @@ import {
 } from 'src/app/utils';
 import { MetaDataReqModel } from 'src/app/utils/models/generic.models';
 
-export interface IUserWithPassword extends IUserRes {
-    password?: string; // new property
-}
+export class UserCreateEditModle {
+    id?: string;
+    username?: string;
+    email?: string;
+    password?: string;
+    role?: UserRolesEnum;
 
-export class UserCreateItem implements UserCreateType {
-    constructor(
-        public username: string = '',
-        public email: string = '',
-        public password: string = '',
-        public role: UserRolesEnum = UserRolesEnum.GUEST,
-    ) {}
-}
+    constructor(userDTO?: IUserRes) {
+        this.id = userDTO?.id;
+        this.username = userDTO?.username;
+        this.email = userDTO?.email;
+        this.role = userDTO?.role ?? UserRolesEnum.USER;
+    }
 
-export class UserUpdateItem implements UserUpdateType {
-    id: string;
-    username: string;
-    email: string;
-    role: UserRolesEnum;
+    toCreateDTO(): UserCreateType {
+        return {
+            username: this.username!,
+            email: this.email!,
+            password: this.password!,
+            role: this.role!,
+        };
+    }
 
-    constructor(user: Partial<IUserRes>) {
-        const { id, username, email, role, ...rest } = user;
-        this.id = id ?? '';
-        this.username = username ?? '';
-        this.email = email ?? '';
-        this.role = role ?? UserRolesEnum.GUEST;
+    toUpdateDTO(): UserUpdateType {
+        return {
+            id: this.id!,
+            username: this.username!,
+            email: this.email!,
+            role: this.role!,
+        };
     }
 }
 

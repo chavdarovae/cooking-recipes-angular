@@ -7,7 +7,7 @@ import { IRecipeRes } from '../../utils/recipe.interface';
 import { RecipeQuery } from '../../utils/recipe.models';
 import { FormsModule } from '@angular/forms';
 import { InputFieldComponent, InputSelectComponent } from 'src/app/ui';
-import { UserUpdateItem } from 'src/app/features/users/utils/user.models';
+import { UserCreateEditModle } from 'src/app/features/users/utils/user.models';
 import { tap } from 'rxjs';
 
 @Component({
@@ -29,7 +29,7 @@ export class RecipesAccountComponent implements OnInit {
     authService = inject(AuthService);
 
     // main entities
-    user = new UserUpdateItem(this.authService.currUserSig()!);
+    user = new UserCreateEditModle(this.authService.currUserSig()!);
     ownRecipesResSig: Signal<IGenericListRes<IRecipeRes>> =
         this.recipeService.recipesSig;
 

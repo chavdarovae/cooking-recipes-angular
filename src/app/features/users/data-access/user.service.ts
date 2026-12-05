@@ -4,9 +4,8 @@ import { Observable } from 'rxjs';
 import { IAccount, IGenericListRes } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
 import {
-    UserCreateItem,
+    UserCreateEditModle,
     UserQuery,
-    UserUpdateItem,
 } from 'src/app/features/users/utils/user.models';
 import { PaginationService } from 'src/app/data-access';
 
@@ -35,14 +34,17 @@ export class UserService {
         return this.http.get<IAccount>(this.USER_API_URL + '/' + userId);
     }
 
-    createAccount(createDto: UserCreateItem): Observable<IAccount> {
-        return this.http.post<IAccount>(this.USER_API_URL + '', createDto);
+    createAccount(userModel: UserCreateEditModle): Observable<IAccount> {
+        return this.http.post<IAccount>(
+            this.USER_API_URL + '',
+            userModel.toCreateDTO(),
+        );
     }
 
-    updateAccount(modifiedUser: UserUpdateItem): Observable<IAccount> {
+    updateAccount(userModel: UserCreateEditModle): Observable<IAccount> {
         return this.http.put<IAccount>(
-            this.USER_API_URL + '/' + modifiedUser.id,
-            modifiedUser,
+            this.USER_API_URL + '/' + userModel.id,
+            userModel.toUpdateDTO(),
         );
     }
 

@@ -11,5 +11,5 @@ export interface IAccount extends IUserRes {
     password: string;
 }
 
-export type UserCreateType = Omit<IUserRes, 'id'>;
+export type UserCreateType = Omit<IUserRes, 'id'> | { password: string };
 export type UserUpdateType = IUserRes;

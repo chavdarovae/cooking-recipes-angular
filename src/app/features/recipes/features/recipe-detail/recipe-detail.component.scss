@@ -29,7 +29,7 @@
         position: relative;
 
         @include tablet-landscape {
-            width: calc(0.5 * $width - 0.5 * $gap - $padding);
+            width: calc(0.5 * (100% - 1 * $gap));
         }
     }
 

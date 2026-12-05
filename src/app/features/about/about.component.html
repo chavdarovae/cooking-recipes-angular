@@ -5,11 +5,13 @@
         requests can take up to
         <strong>a minute</strong>
         to respond.
-        <strong>Please be patient while the server wakes up!</strong>
         @if (!authService.isBackendResponsive()) {
+            <strong>Please be patient while the server wakes up!</strong>
             <div class="row row--centered mt-10 mb-10">
                 <div class="loader"></div>
             </div>
+        } @else {
+            <strong>You are good to go!</strong>
         }
     </div>
 

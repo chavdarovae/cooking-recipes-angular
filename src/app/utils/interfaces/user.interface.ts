@@ -7,9 +7,6 @@ export interface IUserRes {
     role: UserRolesEnum;
 }
 
-export interface IAccount extends IUserRes {
-    password: string;
-}
-
-export type UserCreateType = Omit<IUserRes, 'id'> | { password: string };
 export type UserUpdateType = IUserRes;
+export type UserCreateType = Omit<IUserRes, 'id'> | { password: string };
+export type UserLoginType = Omit<UserCreateType, 'role'>;

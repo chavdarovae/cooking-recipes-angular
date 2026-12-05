@@ -41,6 +41,7 @@ export class UserCreateEditModle {
 
 export class UserQuery extends MetaDataReqModel {
     role?: UserRolesEnum;
+
     constructor(
         public search?: string,
         role?: string,

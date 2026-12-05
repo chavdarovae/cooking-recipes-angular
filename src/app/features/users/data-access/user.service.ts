@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { IAccount, IGenericListRes } from 'src/app/utils';
+import { IGenericListRes, IUserRes } from 'src/app/utils';
 import { environment } from 'src/environments/environment';
 import {
     UserCreateEditModle,
     UserQuery,
 } from 'src/app/features/users/utils/user.models';
-import { PaginationService } from 'src/app/data-access';
+import { MetaDataReqModel } from 'src/app/utils/models/generic.models';
 
 @Injectable({
     providedIn: 'root',
@@ -18,37 +18,36 @@ export class UserService {
 
     // services
     private http = inject(HttpClient);
-    private paginationService = inject(PaginationService);
 
     constructor() {}
 
-    getAllAccounts(query: UserQuery): Observable<IGenericListRes<IAccount>> {
+    getAllAccounts(query: UserQuery): Observable<IGenericListRes<IUserRes>> {
         const params =
-            this.paginationService.transformQueryIntoParams<UserQuery>(query);
-        return this.http.get<IGenericListRes<IAccount>>(this.USER_API_URL, {
+            MetaDataReqModel.transformQueryIntoParams<UserQuery>(query);
+        return this.http.get<IGenericListRes<IUserRes>>(this.USER_API_URL, {
             params,
         });
     }
 
-    getAccount(userId: string): Observable<IAccount> {
-        return this.http.get<IAccount>(this.USER_API_URL + '/' + userId);
+    getAccount(userId: string): Observable<IUserRes> {
+        return this.http.get<IUserRes>(this.USER_API_URL + '/' + userId);
     }
 
-    createAccount(userModel: UserCreateEditModle): Observable<IAccount> {
-        return this.http.post<IAccount>(
+    createAccount(userModel: UserCreateEditModle): Observable<IUserRes> {
+        return this.http.post<IUserRes>(
             this.USER_API_URL + '',
             userModel.toCreateDTO(),
         );
     }
 
-    updateAccount(userModel: UserCreateEditModle): Observable<IAccount> {
-        return this.http.put<IAccount>(
+    updateAccount(userModel: UserCreateEditModle): Observable<IUserRes> {
+        return this.http.put<IUserRes>(
             this.USER_API_URL + '/' + userModel.id,
             userModel.toUpdateDTO(),
         );
     }
 
-    deleteAccount(id: string): Observable<IAccount> {
-        return this.http.delete<IAccount>(this.USER_API_URL + '/' + id);
+    deleteAccount(id: string): Observable<IUserRes> {
+        return this.http.delete<IUserRes>(this.USER_API_URL + '/' + id);
     }
 }

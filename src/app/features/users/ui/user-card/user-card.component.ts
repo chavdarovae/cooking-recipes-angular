@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IAccount } from 'src/app/utils';
+import { IUserRes } from 'src/app/utils';
 
 @Component({
     selector: 'rcp-user-card',
@@ -12,5 +12,5 @@ import { IAccount } from 'src/app/utils';
     providers: [NgForm],
 })
 export class UserCradComponent {
-    account = input.required<IAccount>();
+    readonly account = input.required<IUserRes>();
 }

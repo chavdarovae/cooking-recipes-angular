@@ -3,7 +3,13 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, EMPTY, Observable, tap, throwError } from 'rxjs';
 import { UserCreateEditModle } from 'src/app/features/users/utils/user.models';
-import { IAccount, UserRolesEnum } from 'src/app/utils';
+import {
+    ANONYMOUS_USER,
+    IUserRes,
+    UserCreateType,
+    UserLoginType,
+    UserRolesEnum,
+} from 'src/app/utils';
 import { environment } from 'src/environments/environment';
 import { AlertService } from '../util-services/alert.service';
 
@@ -20,7 +26,7 @@ export class AuthService {
     private alertService = inject(AlertService);
 
     // service state
-    private currUser = signal<IAccount | null | undefined>(undefined);
+    private currUser = signal<IUserRes>(ANONYMOUS_USER);
     readonly isBackendResponsive = signal<boolean>(false);
 
     // computed
@@ -28,6 +34,11 @@ export class AuthService {
     readonly isCurrUserGuest = computed(
         () => this.currUser()?.role === UserRolesEnum.GUEST,
     );
+
+    // methods
+    readonly isCurrUserId = (id: string | undefined): boolean => {
+        return this.currUserSig()?.id === id;
+    };
 
     // auxiliary varibles
     private currUserSotrageKey = 'currUser';
@@ -39,17 +50,17 @@ export class AuthService {
         this.setCurrUser(storedCurrUser);
     }
 
-    register(registerData: IAccount): Observable<IAccount> {
+    register(registerData: UserCreateType): Observable<IUserRes> {
         return this.http
-            .post<IAccount>(this.AUTH_API_URL + '/register', registerData)
-            .pipe(tap((user: IAccount) => this.setCurrUser(user)));
+            .post<IUserRes>(this.AUTH_API_URL + '/register', registerData)
+            .pipe(tap((user: IUserRes) => this.setCurrUser(user)));
     }
 
-    login(loginData: IAccount): Observable<IAccount> {
+    login(loginData: UserLoginType): Observable<IUserRes> {
         return this.http
-            .post<IAccount>(this.AUTH_API_URL + '/login', loginData)
+            .post<IUserRes>(this.AUTH_API_URL + '/login', loginData)
             .pipe(
-                tap((user: IAccount) => {
+                tap((user: IUserRes) => {
                     this.setCurrUser(user);
                     this.router.navigateByUrl('/');
                 }),
@@ -66,7 +77,7 @@ export class AuthService {
     }
 
     logout(): Observable<any> {
-        return this.http.get<IAccount>(this.AUTH_API_URL + '/logout').pipe(
+        return this.http.get<IUserRes>(this.AUTH_API_URL + '/logout').pipe(
             tap(() => {
                 this.setCurrUserAsGuest();
                 this.router.navigateByUrl('/');
@@ -74,9 +85,9 @@ export class AuthService {
         );
     }
 
-    getOwnAccount(): Observable<IAccount> {
-        return this.http.get<IAccount>(this.AUTH_API_URL + '/ownAccount').pipe(
-            tap((user: IAccount) => {
+    getOwnAccount(): Observable<IUserRes> {
+        return this.http.get<IUserRes>(this.AUTH_API_URL + '/ownAccount').pipe(
+            tap((user: IUserRes) => {
                 this.setCurrUser(user);
                 this.isBackendResponsive.set(true);
             }),
@@ -89,24 +100,24 @@ export class AuthService {
         );
     }
 
-    updateOwnAccount(ownAccount: UserCreateEditModle): Observable<IAccount> {
+    updateOwnAccount(ownAccount: UserCreateEditModle): Observable<IUserRes> {
         return this.http
-            .put<IAccount>(
+            .put<IUserRes>(
                 this.AUTH_API_URL + '/ownAccount',
                 ownAccount.toUpdateDTO(),
             )
             .pipe(
-                tap((updatedAccpint: IAccount) =>
+                tap((updatedAccpint: IUserRes) =>
                     this.setCurrUser(updatedAccpint),
                 ),
             );
     }
 
     setCurrUserAsGuest() {
-        this.setCurrUser(null);
+        this.setCurrUser(ANONYMOUS_USER);
     }
 
-    private setCurrUser(user: IAccount | null) {
+    private setCurrUser(user: IUserRes) {
         this.currUser.set(user);
         localStorage.setItem(this.currUserSotrageKey, JSON.stringify(user));
     }

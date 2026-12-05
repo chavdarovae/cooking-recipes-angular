@@ -5,7 +5,7 @@ import { environment } from 'src/environments/environment';
 import { IRecipeRes } from '../utils/recipe.interface';
 import { IGenericListRes } from 'src/app/utils';
 import { RecipeQuery, RecipeCreateEditModel } from '../utils/recipe.models';
-import { PaginationService } from 'src/app/data-access';
+import { MetaDataReqModel } from 'src/app/utils/models/generic.models';
 
 @Injectable({
     providedIn: 'root',
@@ -16,11 +16,10 @@ export class RecipeService {
 
     // services
     private http = inject(HttpClient);
-    private paginationService = inject(PaginationService);
 
     getAll(query: RecipeQuery): Observable<IGenericListRes<IRecipeRes>> {
         const params =
-            this.paginationService.transformQueryIntoParams<RecipeQuery>(query);
+            MetaDataReqModel.transformQueryIntoParams<RecipeQuery>(query);
 
         return this.http.get<IGenericListRes<IRecipeRes>>(this.RECIPE_API_URL, {
             params,
